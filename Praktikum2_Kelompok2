@@ -1,0 +1,519 @@
+# 1. DEKLARASI ARRAY REFERENSI (Parallel Arrays)
+
+# Array Jenis Produk (01 - 05)
+kode_jenis  = ["01", "02", "03", "04", "05"]
+nama_jenis  = ["Atasan", "Bawahan", "Aksesoris", "Alas Kaki", "Tas"]
+harga_dasar = [100000, 150000, 0, 0, 0]
+
+# 01 - Array Model Atasan
+kode_spek1    = ["KA", "KE", "JA"]
+nama_spek1    = ["Kaos", "Kemeja", "Jaket"]
+harga_spek1   = [20000, 40000, 70000]
+stok_spek1    = [10, 10, 10]
+terjual_spek1 = [0, 0, 0]  # [BARU] Mencatat unit terjual harian
+
+# 02 - Array Model Bawahan
+kode_spek2    = ["CL", "CS", "RK"]
+nama_spek2    = ["Celana Panjang", "Celana Pendek", "Rok"]
+harga_spek2   = [50000, 10000, 30000]
+stok_spek2    = [10, 10, 10]
+terjual_spek2 = [0, 0, 0]
+
+# 03 - Array Model Aksesoris
+kode_spek3    = ["JM", "KC", "GL"]
+nama_spek3    = ["Jam", "Kacamata Fashion", "Gelang"]
+harga_spek3   = [100000, 50000, 50000]
+stok_spek3    = [10, 10, 10]
+terjual_spek3 = [0, 0, 0]
+
+# 04 - Array Model Alas Kaki
+kode_spek4    = ["SP", "SD"]
+nama_spek4    = ["Sepatu", "Sendal"]
+harga_spek4   = [500000, 250000]
+stok_spek4    = [10, 10]
+terjual_spek4 = [0, 0]
+
+# 05 - Array Model Tas
+kode_spek5    = ["RA", "TB", "SB"]
+nama_spek5    = ["Ransel", "Totebag", "Sling Bag"]
+harga_spek5   = [200000, 75000, 100000]
+stok_spek5    = [10, 10, 10]
+terjual_spek5 = [0, 0, 0]
+
+# Array Ukuran Pakaian (untuk 01 & 02)
+kode_size_pakaian  = ["SS", "LL"]
+nama_size_pakaian  = ["S-XL", "2XL-3XL"]
+biaya_size_pakaian = [0, 10000]
+
+# Array Ukuran Alas Kaki (untuk 04)
+kode_size_kaki  = ["SS", "LL"]
+nama_size_kaki  = ["36-40", "41-46"]
+biaya_size_kaki = [0, 10000]
+
+# Array Ukuran Non-Size / Aksesoris & Tas (untuk 03 & 05)
+kode_size_umum  = ["AL"]
+nama_size_umum  = ["All Size"]
+biaya_size_umum = [0]
+
+PIN_ADMIN = "1234"
+PERSEN_KEUNTUNGAN = 0.30  
+
+# Array Keranjang Belanja (di-reset setiap pergantian pembeli)
+keranjang_kode = []
+keranjang_nama = []
+keranjang_jumlah = []
+keranjang_subtotal = []
+
+# Array Rekap Transaksi Harian untuk Laporan Tutup Toko
+rekap_pembeli   = []
+rekap_subtotal  = []
+rekap_pajak     = []
+rekap_total     = []
+rekap_metode    = []
+
+
+def tampilkan_stok(cek_menipis=False):
+    print("\n--- DAFTAR STOK SAAT INI ---")
+    kategori_list = [
+        ("01 - ATASAN", kode_spek1, nama_spek1, stok_spek1),
+        ("02 - BAWAHAN", kode_spek2, nama_spek2, stok_spek2),
+        ("03 - AKSESORIS", kode_spek3, nama_spek3, stok_spek3),
+        ("04 - ALAS KAKI", kode_spek4, nama_spek4, stok_spek4),
+        ("05 - TAS", kode_spek5, nama_spek5, stok_spek5),
+    ]
+    for judul, k_list, n_list, s_list in kategori_list:
+        print(f"{judul}:")
+        for i in range(len(k_list)):
+            peringatan = " [STOK MENIPIS!]" if (cek_menipis and s_list[i] <= 3) else ""
+            print(f"  [{k_list[i]}] {n_list[i]:<18} : {s_list[i]} pcs{peringatan}")
+    print("----------------------------\n")
+
+
+def tampilkan_panduan():
+    print("\n===================== PANDUAN FORMAT KODE (AABBCC) =====================")
+    print("01 - Atasan    : KA (Kaos), KE (Kemeja), JA (Jaket)         | Size: SS / LL")
+    print("02 - Bawahan   : CL (Celana Pjg), CS (Celana Pdk), RK (Rok) | Size: SS / LL")
+    print("03 - Aksesoris : JM (Jam), KC (Kacamata), GL (Gelang)       | Size: AL")
+    print("04 - Alas Kaki : SP (Sepatu), SD (Sendal)                   | Size: SS / LL")
+    print("05 - Tas       : RA (Ransel), TB (Totebag), SB (Sling Bag)  | Size: AL")
+    print("------------------------------------------------------------------------")
+    print("Keterangan Size: SS (S-XL / 36-40) | LL (2XL-3XL / 41-46) | AL (All Size)")
+    print("Contoh Kode    : 01KASS | 04SPLL | 05RAAL")
+    print("========================================================================")
+    print("Perintah: 'KERANJANG' | 'RESTOCK' (staff) | 'SELESAI' (bayar) | 'TUTUP' (tutup toko)\n")
+
+
+def kembalikan_stok_produk(kode_produk, qty):
+    jns = kode_produk[0:2]
+    mdl = kode_produk[2:4]
+    if jns == "01":
+        stok_spek1[kode_spek1.index(mdl)] += qty
+    elif jns == "02":
+        stok_spek2[kode_spek2.index(mdl)] += qty
+    elif jns == "03":
+        stok_spek3[kode_spek3.index(mdl)] += qty
+    elif jns == "04":
+        stok_spek4[kode_spek4.index(mdl)] += qty
+    elif jns == "05":
+        stok_spek5[kode_spek5.index(mdl)] += qty
+
+
+def catat_penjualan_model(kode_produk, qty):
+    jns = kode_produk[0:2]
+    mdl = kode_produk[2:4]
+    if jns == "01":
+        terjual_spek1[kode_spek1.index(mdl)] += qty
+    elif jns == "02":
+        terjual_spek2[kode_spek2.index(mdl)] += qty
+    elif jns == "03":
+        terjual_spek3[kode_spek3.index(mdl)] += qty
+    elif jns == "04":
+        terjual_spek4[kode_spek4.index(mdl)] += qty
+    elif jns == "05":
+        terjual_spek5[kode_spek5.index(mdl)] += qty
+
+
+def menu_restock(wajib_buka_toko=False):
+    print("\n================ PERSIAPAN STOK HARIAN (STAFF) ================")
+    while True:
+        pin = input("Masukkan PIN Staff/Admin (atau ketik 'LEWATI' jika stok sudah sesuai): ").strip()
+        if pin.upper() == "LEWATI" or (not wajib_buka_toko and pin.upper() == "BATAL"):
+            print("   [INFO] Lanjut ke sistem kasir pembeli.\n")
+            return
+        if pin == PIN_ADMIN:
+            break
+        print("   [ERROR] PIN salah! Silakan coba lagi.\n")
+
+    semua_kode_mdl = [kode_spek1, kode_spek2, kode_spek3, kode_spek4, kode_spek5]
+    semua_nama_mdl = [nama_spek1, nama_spek2, nama_spek3, nama_spek4, nama_spek5]
+    semua_stok_mdl = [stok_spek1, stok_spek2, stok_spek3, stok_spek4, stok_spek5]
+
+    while True:
+        tampilkan_stok()
+        kode_mdl = input("Masukkan Kode Model untuk ditambah stoknya (misal: KA, SP) atau 'SELESAI': ").strip().upper()
+
+        if kode_mdl == "SELESAI":
+            print("   [INFO] Input stok selesai. Membuka layanan pembeli...\n")
+            break
+
+        ditemukan = False
+        for k in range(len(semua_kode_mdl)):
+            if kode_mdl in semua_kode_mdl[k]:
+                idx = semua_kode_mdl[k].index(kode_mdl)
+                nama_target = semua_nama_mdl[k][idx]
+                stok_target = semua_stok_mdl[k]
+                ditemukan = True
+                break
+
+        if not ditemukan:
+            print("   [ERROR] Kode model tidak ditemukan!\n")
+            continue
+
+        try:
+            tambah = int(input(f"Masukkan jumlah stok masuk untuk {nama_target}: "))
+            if tambah <= 0:
+                print("   [ERROR] Jumlah stok masuk minimal 1!\n")
+                continue
+
+            stok_target[idx] += tambah
+            print(f"   [SUCCESS] Stok {nama_target} bertambah +{tambah}. Total stok: {stok_target[idx]} pcs.\n")
+        except ValueError:
+            print("   [ERROR] Masukkan angka bulat yang valid!\n")
+
+
+def tampilkan_keranjang():
+    while True:
+        print("\n================ ISI KERANJANG BELANJA ================")
+        if len(keranjang_nama) == 0:
+            print("   Keranjang Anda masih kosong.")
+            print("=======================================================\n")
+            return
+
+        for i in range(len(keranjang_nama)):
+            print(f"{i+1}. [{keranjang_kode[i]}] {keranjang_nama[i]} | Qty: {keranjang_jumlah[i]} | Subtotal: Rp{keranjang_subtotal[i]:,}")
+        print("-------------------------------------------------------")
+        print(f"Total Sementara (Sebelum Pajak): Rp{sum(keranjang_subtotal):,}")
+        print("=======================================================")
+
+        opsi = input("Ketik 'KURANG' (kurangi qty), 'HAPUS' (hapus item), atau Enter (lanjut belanja): ").strip().upper()
+
+        if opsi == "KURANG":
+            try:
+                nomor = int(input("Masukkan nomor urut produk yang ingin dikurangi (0 batal): "))
+                if nomor == 0:
+                    continue
+                if 1 <= nomor <= len(keranjang_nama):
+                    idx = nomor - 1
+                    qty_sekarang = keranjang_jumlah[idx]
+                    harga_satuan = keranjang_subtotal[idx] // qty_sekarang
+
+                    kurang = int(input(f"Kurangi berapa pcs dari '{keranjang_nama[idx]}' (saat ini {qty_sekarang} pcs)? "))
+                    if kurang <= 0 or kurang > qty_sekarang:
+                        print(f"   [ERROR] Masukkan jumlah pengurangan antara 1 sampai {qty_sekarang}!")
+                        continue
+
+                    kembalikan_stok_produk(keranjang_kode[idx], kurang)
+
+                    if kurang == qty_sekarang:
+                        nama_batal = keranjang_nama[idx]
+                        keranjang_kode.pop(idx)
+                        keranjang_nama.pop(idx)
+                        keranjang_jumlah.pop(idx)
+                        keranjang_subtotal.pop(idx)
+                        print(f"   [REMOVED] {nama_batal} dikurangi habis dan dihapus dari keranjang.")
+                    else:
+                        keranjang_jumlah[idx] -= kurang
+                        keranjang_subtotal[idx] = keranjang_jumlah[idx] * harga_satuan
+                        print(f"   [UPDATED] Jumlah {keranjang_nama[idx]} dikurangi {kurang} pcs (sisa {keranjang_jumlah[idx]} pcs).")
+                else:
+                    print("   [ERROR] Nomor produk tidak ditemukan!")
+            except ValueError:
+                print("   [ERROR] Masukkan angka yang valid!")
+
+        elif opsi == "HAPUS":
+            try:
+                nomor = int(input("Masukkan nomor urut produk yang ingin dihapus (0 untuk batal): "))
+                if nomor == 0:
+                    continue
+                if 1 <= nomor <= len(keranjang_nama):
+                    idx_hapus = nomor - 1
+                    kode_batal = keranjang_kode[idx_hapus]
+                    qty_batal = keranjang_jumlah[idx_hapus]
+                    nama_batal = keranjang_nama[idx_hapus]
+
+                    kembalikan_stok_produk(kode_batal, qty_batal)
+
+                    keranjang_kode.pop(idx_hapus)
+                    keranjang_nama.pop(idx_hapus)
+                    keranjang_jumlah.pop(idx_hapus)
+                    keranjang_subtotal.pop(idx_hapus)
+
+                    print(f"   [REMOVED] {nama_batal} ({qty_batal} pcs) dihapus & stok dikembalikan.")
+                else:
+                    print("   [ERROR] Nomor produk tidak ada di daftar!")
+            except ValueError:
+                print("   [ERROR] Masukkan angka nomor urut yang valid!")
+        else:
+            print()
+            break
+
+
+def proses_pembayaran(total_akhir):
+    print("\n--- PILIH METODE PEMBAYARAN ---")
+    print("1. Tunai (Cash)")
+    print("2. QRIS")
+    print("3. Debit / Transfer Bank")
+
+    while True:
+        pilihan = input("Masukkan pilihan metode pembayaran (1/2/3): ").strip()
+
+        if pilihan == "1":
+            while True:
+                try:
+                    uang_bayar = int(input("Masukkan nominal uang tunai: Rp"))
+                    if uang_bayar < total_akhir:
+                        print(f"   [ERROR] Uang kurang Rp{total_akhir - uang_bayar:,}! Masukkan nominal yang cukup.\n")
+                    else:
+                        kembalian = uang_bayar - total_akhir
+                        print("\n[LUNAS] Pembayaran via Tunai (Cash)")
+                        print(f"Uang Diterima : Rp{uang_bayar:,}")
+                        print(f"Kembalian     : Rp{kembalian:,}")
+                        return "Tunai"
+                except ValueError:
+                    print("   [ERROR] Masukkan angka nominal yang valid!\n")
+
+        elif pilihan == "2":
+            input("Silakan scan kode QRIS di layar kasir, lalu tekan Enter untuk konfirmasi...")
+            print(f"\n[LUNAS] Pembayaran sebesar Rp{total_akhir:,} via QRIS berhasil diterima!")
+            return "QRIS"
+
+        elif pilihan == "3":
+            input("Silakan tempel/gesek kartu debit atau transfer, lalu tekan Enter untuk konfirmasi...")
+            print(f"\n[LUNAS] Pembayaran sebesar Rp{total_akhir:,} via Debit / Transfer Bank berhasil diterima!")
+            return "Debit/Transfer"
+
+        else:
+            print("   [ERROR] Pilihan tidak valid! Ketik 1, 2, atau 3.\n")
+
+
+def laporan_tutup_toko():
+    print("\n=================================================================")
+    print("                  LAPORAN PENUTUPAN TOKO HARIAN                  ")
+    print("=================================================================")
+
+    jumlah_trx = len(rekap_pembeli)
+    if jumlah_trx == 0:
+        print("Belum ada transaksi yang tercatat hari ini.")
+    else:
+        # 1. Riwayat Per Transaksi
+        print("\n1. RIWAYAT TRANSAKSI BERHASIL:")
+        for i in range(jumlah_trx):
+            print(f"   - Pembeli #{rekap_pembeli[i]} | Metode: {rekap_metode[i]:<14} | Total: Rp{rekap_total[i]:,}")
+
+        # 2. Ringkasan Keuangan & Keuntungan
+        total_penjualan_bersih = sum(rekap_subtotal)
+        total_pajak_terkumpul  = sum(rekap_pajak)
+        total_uang_masuk       = sum(rekap_total)
+        estimasi_keuntungan    = int(total_penjualan_bersih * PERSEN_KEUNTUNGAN)
+
+        # Hitung per metode pembayaran
+        total_tunai = sum(rekap_total[i] for i in range(jumlah_trx) if rekap_metode[i] == "Tunai")
+        total_qris  = sum(rekap_total[i] for i in range(jumlah_trx) if rekap_metode[i] == "QRIS")
+        total_debit = sum(rekap_total[i] for i in range(jumlah_trx) if rekap_metode[i] == "Debit/Transfer")
+
+        print("\n2. RINGKASAN KEUANGAN & LABA:")
+        print(f"   Total Transaksi Berhasil     : {jumlah_trx} transaksi")
+        print(f"   Penjualan Produk (Netto)     : Rp{total_penjualan_bersih:,}")
+        print(f"   Total Pajak PPN (10%)        : Rp{total_pajak_terkumpul:,}")
+        print(f"   TOTAL OMZET KASIR (BRUTO)    : Rp{total_uang_masuk:,}")
+        print(f"   ESTIMASI KEUNTUNGAN (30%)    : Rp{estimasi_keuntungan:,}")
+        print("   -------------------------------------------------------------")
+        print(f"   Rincian Masuk - Tunai        : Rp{total_tunai:,}")
+        print(f"   Rincian Masuk - QRIS         : Rp{total_qris:,}")
+        print(f"   Rincian Masuk - Debit/Trf    : Rp{total_debit:,}")
+
+    # 3. Rekap Produk Terjual & Produk Terlaris
+    print("\n3. REKAP PENJUALAN PER MODEL:")
+    semua_kode = kode_spek1 + kode_spek2 + kode_spek3 + kode_spek4 + kode_spek5
+    semua_nama = nama_spek1 + nama_spek2 + nama_spek3 + nama_spek4 + nama_spek5
+    semua_jual = terjual_spek1 + terjual_spek2 + terjual_spek3 + terjual_spek4 + terjual_spek5
+
+    total_unit_terjual = sum(semua_jual)
+    print(f"   Total Seluruh Unit Terjual   : {total_unit_terjual} pcs")
+    for i in range(len(semua_kode)):
+        if semua_jual[i] > 0:
+            print(f"   - [{semua_kode[i]}] {semua_nama[i]:<18} : {semua_jual[i]} pcs terjual")
+
+    if total_unit_terjual > 0:
+        maks_jual = max(semua_jual)
+        idx_terlaris = semua_jual.index(maks_jual)
+        print(f"   >> PRODUK TERLARIS           : {semua_nama[idx_terlaris]} ({maks_jual} pcs)")
+
+    # 4. Sisa Stok Gudang Akhir Hari
+    print("\n4. SISA STOK AKHIR GUDANG (UNTUK PERSIAPAN BESOK):")
+    tampilkan_stok(cek_menipis=True)
+    print("Sistem kasir telah ditutup secara resmi. Terima kasih!")
+    print("=================================================================")
+
+# PROGRAM UTAMA
+
+# TAHAP 1: Staf masuk ke menu restock saat program pertama kali dijalankan
+menu_restock(wajib_buka_toko=True)
+
+no_pembeli = 1
+toko_buka = True
+
+# TAHAP 2: Loop utama antar pembeli
+while toko_buka:
+    keranjang_kode.clear()
+    keranjang_nama.clear()
+    keranjang_jumlah.clear()
+    keranjang_subtotal.clear()
+
+    tampilkan_panduan()
+    print(f">>> MELAYANI PEMBELI #{no_pembeli} <<<\n")
+
+    while True:
+        kode = input(f"[Pembeli #{no_pembeli}] Masukkan Kode Barang (6 Karakter) / Perintah: ").strip().upper()
+        
+        if kode == "SELESAI":
+            break
+        elif kode == "TUTUP":
+            konfirmasi = input("Yakin ingin menutup toko? Masukkan PIN Admin (atau 'BATAL'): ").strip()
+            if konfirmasi == PIN_ADMIN:
+                # Kembalikan stok jika ada barang di keranjang yang belum dibayar
+                for i in range(len(keranjang_kode)):
+                    kembalikan_stok_produk(keranjang_kode[i], keranjang_jumlah[i])
+                toko_buka = False
+                break
+            else:
+                print("   [INFO] Penutupan toko dibatalkan / PIN salah.\n")
+                continue
+        elif kode == "KERANJANG":
+            tampilkan_keranjang()
+            continue
+        elif kode == "RESTOCK":
+            menu_restock(wajib_buka_toko=False)
+            tampilkan_panduan()
+            continue
+            
+        if len(kode) != 6:
+            print("   [ERROR] Kode harus persis 6 karakter!\n")
+            continue
+
+        jns = kode[0:2]
+        mdl = kode[2:4]
+        sz  = kode[4:6]
+
+        valid = False
+        if jns == "01" and mdl in kode_spek1 and sz in kode_size_pakaian:
+            k_mdl, n_mdl, h_mdl, s_mdl = kode_spek1, nama_spek1, harga_spek1, stok_spek1
+            k_sz, n_sz, b_sz = kode_size_pakaian, nama_size_pakaian, biaya_size_pakaian
+            valid = True
+        elif jns == "02" and mdl in kode_spek2 and sz in kode_size_pakaian:
+            k_mdl, n_mdl, h_mdl, s_mdl = kode_spek2, nama_spek2, harga_spek2, stok_spek2
+            k_sz, n_sz, b_sz = kode_size_pakaian, nama_size_pakaian, biaya_size_pakaian
+            valid = True
+        elif jns == "03" and mdl in kode_spek3 and sz in kode_size_umum:
+            k_mdl, n_mdl, h_mdl, s_mdl = kode_spek3, nama_spek3, harga_spek3, stok_spek3
+            k_sz, n_sz, b_sz = kode_size_umum, nama_size_umum, biaya_size_umum
+            valid = True
+        elif jns == "04" and mdl in kode_spek4 and sz in kode_size_kaki:
+            k_mdl, n_mdl, h_mdl, s_mdl = kode_spek4, nama_spek4, harga_spek4, stok_spek4
+            k_sz, n_sz, b_sz = kode_size_kaki, nama_size_kaki, biaya_size_kaki
+            valid = True
+        elif jns == "05" and mdl in kode_spek5 and sz in kode_size_umum:
+            k_mdl, n_mdl, h_mdl, s_mdl = kode_spek5, nama_spek5, harga_spek5, stok_spek5
+            k_sz, n_sz, b_sz = kode_size_umum, nama_size_umum, biaya_size_umum
+            valid = True
+
+        if not valid:
+            print("   [ERROR] Kombinasi kode tidak valid! Cek kembali jenis, model, dan size.\n")
+            continue
+
+        idx_jns = kode_jenis.index(jns)
+        idx_mdl = k_mdl.index(mdl)
+        idx_sz  = k_sz.index(sz)
+
+        nama_barang  = f"{nama_jenis[idx_jns]} - {n_mdl[idx_mdl]} ({n_sz[idx_sz]})"
+        harga_satuan = harga_dasar[idx_jns] + h_mdl[idx_mdl] + b_sz[idx_sz]
+
+        print(f"-> Terdeteksi   : {nama_barang} (Sisa Stok: {s_mdl[idx_mdl]})")
+        print(f"   Harga Satuan : Rp{harga_satuan:,}")
+
+        if s_mdl[idx_mdl] == 0:
+            print("   [HABIS] Stok produk ini sedang kosong!\n")
+            continue
+
+        try:
+            jumlah = int(input("   Masukkan jumlah yang ingin dibeli: "))
+            if jumlah <= 0:
+                print("   [ERROR] Jumlah pembelian minimal 1!\n")
+                continue
+            if jumlah > s_mdl[idx_mdl]:
+                print(f"   [ERROR] Stok tidak cukup! Tersisa {s_mdl[idx_mdl]} pcs.\n")
+                continue
+        except ValueError:
+            print("   [ERROR] Masukkan angka yang valid!\n")
+            continue
+
+        s_mdl[idx_mdl] -= jumlah
+        subtotal = harga_satuan * jumlah
+
+        keranjang_kode.append(kode)
+        keranjang_nama.append(nama_barang)
+        keranjang_jumlah.append(jumlah)
+        keranjang_subtotal.append(subtotal)
+
+        print("   [SUCCESS] Produk berhasil dimasukkan ke keranjang!\n")
+
+    if not toko_buka:
+        break
+
+    # TAHAP 3: Ringkasan Akhir, Pajak 10% & Opsi Pembayaran untuk pembeli ini
+    print(f"\n================ RINGKASAN TRANSAKSI PEMBELI #{no_pembeli} ================")
+    if len(keranjang_nama) == 0:
+        print("Tidak ada barang yang dibeli.")
+        print("=================================================================")
+    else:
+        for i in range(len(keranjang_nama)):
+            print(f"{i+1}. {keranjang_nama[i]} ({keranjang_jumlah[i]} pcs) = Rp{keranjang_subtotal[i]:,}")
+        
+        subtotal_belanja = sum(keranjang_subtotal)
+        pajak = int(subtotal_belanja * 0.10)
+        total_akhir = subtotal_belanja + pajak
+
+        print("-----------------------------------------------------------------")
+        print(f"Subtotal Belanja         : Rp{subtotal_belanja:,}")
+        print(f"Pajak (10%)              : Rp{pajak:,}")
+        print(f"TOTAL YANG HARUS DIBAYAR : Rp{total_akhir:,}")
+        print("=================================================================")
+
+        metode_dipilih = proses_pembayaran(total_akhir)
+
+        # Catat transaksi sah ke dalam rekap harian & statistik produk terjual
+        rekap_pembeli.append(no_pembeli)
+        rekap_subtotal.append(subtotal_belanja)
+        rekap_pajak.append(pajak)
+        rekap_total.append(total_akhir)
+        rekap_metode.append(metode_dipilih)
+
+        for i in range(len(keranjang_kode)):
+            catat_penjualan_model(keranjang_kode[i], keranjang_jumlah[i])
+
+        print(f"\nTerima kasih Pembeli #{no_pembeli} telah berbelanja!")
+        print("=================================================================")
+
+    no_pembeli += 1
+    
+    # Tanya apakah langsung melayani pembeli berikutnya atau langsung tutup toko
+    aksi_lanjut = input("\nTekan Enter untuk melayani pembeli berikutnya, atau ketik 'TUTUP' untuk tutup toko: ").strip().upper()
+    if aksi_lanjut == "TUTUP":
+        pin_tutup = input("Masukkan PIN Admin untuk menutup toko: ").strip()
+        if pin_tutup == PIN_ADMIN:
+            break
+        else:
+            print("   [INFO] PIN salah, melanjutkan ke pembeli berikutnya...")
+
+# TAHAP 4: Cetak Laporan Tutup Toko Lengkap
+laporan_tutup_toko()
