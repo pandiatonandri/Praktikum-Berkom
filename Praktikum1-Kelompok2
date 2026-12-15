@@ -1,0 +1,102 @@
+# 1. DEKLARASI ARRAY REFERENSI (Parallel Arrays)
+
+# Array Jenis Pakaian (JNS)
+kode_jenis = ["01", "02"]
+nama_jenis = ["Atasan", "Bawahan"]
+harga_dasar = [100000, 150000]
+
+# Array Model (AA)
+kode_spek1 = ["KA", "KE", "JA"]
+nama_spek1 = ["Kaos", "Kemeja", "Jaket"]
+harga_spek1 = [20000, 40000, 70000]
+
+# Array Model (BB)
+kode_spek2 = ["CL", "CS", "RK"]
+nama_spek2 = ["Celana Panjang", "Celana Pendek", "Rok"]
+harga_spek2 = [50000, 10000, 30000]
+
+# Array Ukuran / Size (CC)
+kode_size = ["SS", "LL"]
+nama_size = ["S-XL", "2XL-3XL"]
+biaya_size = [0, 10000]  # Tambahan harga untuk size besar
+
+# 2. SISTEM TRANSAKSI
+total_pembayaran = 0
+
+print("=================== PANDUAN FORMAT KODE (AABBCC) ===================")
+print("Jenis (AA) : 01 (Atasan), 02 (Bawahan)")
+print("Model Atasan  (BB) : KA (Kaos), KE (Kemeja), JA (Jaket), CL (Celana Panjang)")
+print("Model Bawahan (BB) : CL (Celana Panjang), CS (Celana Pendek), RK (Rok)")
+print("Size  (CC) : SS (S-XL), LL (2XL-3XL)")
+print("Contoh Kode : 01KASS (Atasan - Kaos - S-XL)")
+print("====================================================================")
+print("Ketik 'SELESAI' untuk mengakhiri pembelian.\n")
+
+while True:
+    kode = input("Masukkan Kode Barang (6 Karakter): ").upper()
+    
+    # Cek keluar program
+    if kode == "SELESAI":
+        break
+        
+    # Validasi panjang karakter
+    if len(kode) != 6:
+        print("   [ERROR] Kode harus persis 6 karakter!\n")
+        continue
+
+    # 2. POTONG KODE (STRING SLICING)
+    jns = kode[0:2]
+    mdl = kode[2:4]
+    sz  = kode[4:6]
+
+    # 3. CEK APAKAH KODE ADA DI DALAM ARRAY
+    if jns in kode_jenis and mdl in kode_spek1 and sz in kode_size:
+        # Cek posisi indeks menggunakan .index()
+        idx_jns = kode_jenis.index(jns)
+        idx_mdl = kode_spek1.index(mdl)
+        idx_sz = kode_size.index(sz)
+        
+        # Ambil nama & hitung harga satuan
+        nama_barang = f"{nama_jenis[idx_jns]} {nama_spek1[idx_mdl]} Size {nama_size[idx_sz]}"
+        harga_satuan = harga_dasar[idx_jns] + harga_spek1[idx_mdl] + biaya_size[idx_sz]
+        
+        print(f"-> Terdeteksi: {nama_barang}")
+        print(f"   Harga Satuan: Rp{harga_satuan}")
+        
+        jumlah = int(input("   Masukkan jumlah yang ingin dibeli: "))
+        
+        # 4. HITUNG SUBTOTAL & TAMBAH KE TOTAL PEMBAYARAN
+        subtotal = harga_satuan * jumlah
+        total_pembayaran += subtotal
+        
+        print(f"  [SUCCESS] Ditambahkan! Subtotal: Rp{subtotal}\n")
+
+    elif jns in kode_jenis and mdl in kode_spek2 and sz in kode_size:
+        # Cek posisi indeks menggunakan .index()
+                idx_jns = kode_jenis.index(jns)
+                idx_mdl = kode_spek2.index(mdl)
+                idx_sz = kode_size.index(sz)
+                
+                # Ambil nama & hitung harga satuan
+                nama_barang = f"{nama_jenis[idx_jns]} {nama_spek2[idx_mdl]} Size {nama_size[idx_sz]}"
+                harga_satuan = harga_dasar[idx_jns] + harga_spek2[idx_mdl] + biaya_size[idx_sz]
+                
+                print(f"-> Terdeteksi: {nama_barang}")
+                print(f"   Harga Satuan: Rp{harga_satuan}")
+                
+                jumlah = int(input("   Masukkan jumlah yang ingin dibeli: "))
+                
+                # 4. HITUNG SUBTOTAL & TAMBAH KE TOTAL PEMBAYARAN
+                subtotal = harga_satuan * jumlah
+                total_pembayaran += subtotal
+                
+                print(f"  [SUCCESS] Ditambahkan! Subtotal: Rp{subtotal}\n")
+        
+    else:
+        print(" [ERROR] Kombinasi kode tidak valid! Periksa kembali kode Anda.\n")
+
+# 5. RINGKASAN AKHIR
+print("\n================ RINGKASAN TRANSAKSI ================")
+print(f"TOTAL YANG HARUS DIBAYAR: Rp{total_pembayaran}")
+print("Terima kasih telah berbelanja!")
+print("=====================================================")
